@@ -5,12 +5,14 @@ A full-stack e-commerce application built with Laravel (backend) and Nuxt.js (fr
 ## Tech Stack
 
 ### Backend
+
 - Laravel 11
 - SQLite Database
 - Sanctum Authentication
 - RESTful API
 
 ### Frontend
+
 - Nuxt 3 (SPA mode)
 - Vue 3 Composition API
 - Tailwind CSS
@@ -36,6 +38,7 @@ A full-stack e-commerce application built with Laravel (backend) and Nuxt.js (fr
 ## Setup Instructions
 
 ### Backend (Laravel)
+
 ```bash
 cd backend
 composer install
@@ -47,6 +50,7 @@ php artisan serve
 ```
 
 ### Frontend (Nuxt)
+
 ```bash
 cd frontend
 npm install
