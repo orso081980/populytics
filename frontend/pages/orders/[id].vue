@@ -50,8 +50,26 @@
               </div>
 
               <div>
-                <h2 class="text-lg font-semibold text-gray-900 mb-4">Product Details</h2>
-                <div class="flex gap-4">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Items</h2>
+
+                <!-- New multi-item structure -->
+                <div v-if="order.items && order.items.length > 0" class="space-y-4">
+                  <div v-for="item in order.items" :key="item.id" class="flex gap-4 p-4 border rounded-lg">
+                    <img :src="item.product.image_url" :alt="item.product.name" class="w-24 h-24 object-cover rounded-md" />
+                    <div class="flex-1">
+                      <h3 class="font-medium text-gray-900">{{ item.product.name }}</h3>
+                      <p class="text-sm text-gray-600 mt-1">{{ item.product.description }}</p>
+                      <div class="mt-2 text-sm">
+                        <p>Quantity: {{ item.quantity }}</p>
+                        <p>Price: €{{ item.price_per_unit }} each</p>
+                        <p class="font-semibold">Subtotal: €{{ item.total_price }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Fallback for old single-product orders -->
+                <div v-else-if="order.product" class="flex gap-4">
                   <img :src="order.product.image_url" :alt="order.product.name" class="w-24 h-24 object-cover rounded-md" />
                   <div>
                     <h3 class="font-medium text-gray-900">{{ order.product.name }}</h3>
@@ -63,18 +81,32 @@
 
             <div class="mt-8 border-t pt-6">
               <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
-              <dl class="space-y-2">
+
+              <!-- New structure with items -->
+              <div v-if="order.items && order.items.length > 0">
+                <div v-for="item in order.items" :key="item.id" class="flex justify-between text-sm py-1">
+                  <span>{{ item.product.name }} ({{ item.quantity }}x)</span>
+                  <span>€{{ item.total_price }}</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold border-t pt-2 mt-2">
+                  <dt class="text-gray-900">Total Amount</dt>
+                  <dd class="text-indigo-600">€{{ order.total_amount }}</dd>
+                </div>
+              </div>
+
+              <!-- Fallback for old single-product orders -->
+              <dl v-else class="space-y-2">
                 <div class="flex justify-between">
                   <dt class="text-gray-600">Quantity</dt>
-                  <dd class="font-medium text-gray-900">{{ order.quantity }}</dd>
+                  <dd class="font-medium text-gray-900">{{ order.quantity || "N/A" }}</dd>
                 </div>
                 <div class="flex justify-between">
                   <dt class="text-gray-600">Price per Unit</dt>
-                  <dd class="font-medium text-gray-900">${{ order.price_per_unit }}</dd>
+                  <dd class="font-medium text-gray-900">€{{ order.price_per_unit || "N/A" }}</dd>
                 </div>
                 <div class="flex justify-between text-lg font-bold border-t pt-2">
                   <dt class="text-gray-900">Total Amount</dt>
-                  <dd class="text-indigo-600">${{ order.total_amount }}</dd>
+                  <dd class="text-indigo-600">€{{ order.total_amount }}</dd>
                 </div>
               </dl>
             </div>

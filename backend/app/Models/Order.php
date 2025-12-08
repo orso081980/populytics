@@ -11,16 +11,11 @@ class Order extends Model
     protected $fillable = [
         'order_id',
         'user_id',
-        'product_id',
-        'quantity',
-        'price_per_unit',
         'total_amount',
         'status',
     ];
 
     protected $casts = [
-        'quantity' => 'integer',
-        'price_per_unit' => 'decimal:2',
         'total_amount' => 'decimal:2',
     ];
 
@@ -40,6 +35,12 @@ class Order extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class, 'order_id', 'order_id');
+    }
+
+    // Legacy relationship for backward compatibility during migration
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

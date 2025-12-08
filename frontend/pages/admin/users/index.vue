@@ -27,7 +27,7 @@
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="user in users" :key="user.id">
+            <tr v-for="user in paginatedUsers.data" :key="user.id">
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.id }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.name }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.email }}</td>
@@ -37,6 +37,7 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.orders_count || 0 }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                <button @click="viewUser(user.id)" class="text-blue-600 hover:text-blue-900">View</button>
                 <button @click="editUser(user)" class="text-indigo-600 hover:text-indigo-900"> Edit </button>
                 <button v-if="user.id !== 1 && user.email !== 'marco@tech-paw.com'" @click="deleteUser(user.id)" class="text-red-600 hover:text-red-900">
                   Delete
@@ -46,6 +47,49 @@
             </tr>
           </tbody>
         </table>
+
+        <!-- Pagination -->
+        <div v-if="paginatedUsers.last_page > 1" class="px-6 py-4 border-t flex items-center justify-between">
+          <div class="text-sm text-gray-700"> Showing {{ paginatedUsers.from }} to {{ paginatedUsers.to }} of {{ paginatedUsers.total }} users </div>
+          <div class="flex gap-2">
+            <NuxtLink
+              :to="
+                paginatedUsers.current_page > 1
+                  ? paginatedUsers.current_page === 2
+                    ? '/admin/users'
+                    : `/admin/users/${paginatedUsers.current_page - 1}`
+                  : '/admin/users'
+              "
+              :class="[
+                'px-3 py-1 border rounded-md',
+                paginatedUsers.current_page === 1 ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:bg-gray-50',
+              ]"
+            >
+              Previous
+            </NuxtLink>
+            <NuxtLink
+              v-for="page in visiblePages"
+              :key="page"
+              :to="page === 1 ? '/admin/users' : `/admin/users/${page}`"
+              :class="['px-3 py-1 border rounded-md', page === paginatedUsers.current_page ? 'bg-indigo-600 text-white' : 'hover:bg-gray-50']"
+            >
+              {{ page }}
+            </NuxtLink>
+            <NuxtLink
+              :to="
+                paginatedUsers.current_page < paginatedUsers.last_page
+                  ? `/admin/users/${paginatedUsers.current_page + 1}`
+                  : `/admin/users/${paginatedUsers.current_page}`
+              "
+              :class="[
+                'px-3 py-1 border rounded-md',
+                paginatedUsers.current_page === paginatedUsers.last_page ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:bg-gray-50',
+              ]"
+            >
+              Next
+            </NuxtLink>
+          </div>
+        </div>
       </div>
 
       <!-- Create/Edit Modal -->
@@ -92,7 +136,7 @@ definePageMeta({
 const { apiFetch } = useApi();
 const { isAdmin } = useAuth();
 
-const users = ref([]);
+const paginatedUsers = ref({ data: [], current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
 const loading = ref(true);
 const error = ref(null);
 const showCreateModal = ref(false);
@@ -104,20 +148,38 @@ const userForm = ref({
   is_admin: false,
 });
 
+const visiblePages = computed(() => {
+  const pages = [];
+  const current = paginatedUsers.value.current_page;
+  const last = paginatedUsers.value.last_page;
+  const start = Math.max(1, current - 2);
+  const end = Math.min(last, current + 2);
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
+
 // Redirect if not admin
 if (!isAdmin.value) {
   navigateTo("/");
 }
 
-const fetchUsers = async () => {
+const fetchUsers = async (page = 1) => {
   try {
     loading.value = true;
-    users.value = await apiFetch("/admin/users");
+    const url = page > 1 ? `/admin/users/${page}` : "/admin/users";
+    paginatedUsers.value = await apiFetch(url);
   } catch (err) {
     error.value = err.message || "Failed to load users";
   } finally {
     loading.value = false;
   }
+};
+
+const viewUser = (userId) => {
+  console.log("Navigating to user:", userId);
+  navigateTo(`/admin/user/${userId}`);
 };
 
 const editUser = (user) => {
@@ -149,7 +211,7 @@ const saveUser = async () => {
     }
 
     if (editingUser.value) {
-      await apiFetch(`/admin/users/${editingUser.value.id}`, {
+      await apiFetch(`/admin/user/${editingUser.value.id}`, {
         method: "PUT",
         body: JSON.stringify(payload),
       });
@@ -170,7 +232,7 @@ const deleteUser = async (id) => {
   if (!confirm("Are you sure you want to delete this user?")) return;
 
   try {
-    await apiFetch(`/admin/users/${id}`, {
+    await apiFetch(`/admin/user/${id}`, {
       method: "DELETE",
     });
     await fetchUsers();

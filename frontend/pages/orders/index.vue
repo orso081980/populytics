@@ -34,15 +34,33 @@
                     {{ order.status }}
                   </span>
                 </div>
-                <p class="text-gray-600 mb-2">{{ order.product.name }}</p>
+
+                <!-- Display order items -->
+                <div v-if="order.items && order.items.length > 0" class="mb-3">
+                  <div v-for="item in order.items" :key="item.id" class="flex items-center gap-3 mb-2">
+                    <img :src="item.product.image_url" :alt="item.product.name" class="w-12 h-12 object-cover rounded" />
+                    <div>
+                      <p class="text-gray-800 font-medium">{{ item.product.name }}</p>
+                      <p class="text-sm text-gray-500">Quantity: {{ item.quantity }} × €{{ item.price_per_unit }}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Fallback for old single-product orders -->
+                <div v-else-if="order.product" class="mb-3">
+                  <p class="text-gray-600">{{ order.product.name }}</p>
+                  <div class="text-sm text-gray-500">
+                    <p>Quantity: {{ order.quantity }}</p>
+                    <p>Price per unit: €{{ order.price_per_unit }}</p>
+                  </div>
+                </div>
+
                 <div class="text-sm text-gray-500">
-                  <p>Quantity: {{ order.quantity }}</p>
-                  <p>Price per unit: ${{ order.price_per_unit }}</p>
-                  <p>Total: ${{ order.total_amount }}</p>
+                  <p class="font-semibold">Total: €{{ order.total_amount }}</p>
                   <p>Ordered: {{ new Date(order.created_at).toLocaleDateString() }}</p>
                 </div>
               </div>
-              <NuxtLink :to="`/orders/${order.id}`" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium"> View Details → </NuxtLink>
+              <NuxtLink :to="`/orders/${order.order_id}`" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium"> View Details → </NuxtLink>
             </div>
           </div>
         </div>

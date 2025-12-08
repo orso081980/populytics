@@ -13,6 +13,13 @@ export default defineNuxtConfig({
   
   ssr: false,
   
+  // For preview/static hosting, enable prerendering basic routes
+  nitro: {
+    prerender: {
+      routes: ['/']
+    }
+  },
+  
   app: {
     head: {
       title: 'E-Commerce Platform',

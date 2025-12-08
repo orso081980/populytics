@@ -22,19 +22,19 @@
               <p class="text-gray-600 mb-6">{{ product.description }}</p>
 
               <div class="mb-6">
-                <p class="text-3xl font-bold text-indigo-600">${{ product.price }}</p>
+                <p class="text-3xl font-bold text-indigo-600">€{{ product.price }}</p>
                 <p class="text-sm text-gray-500 mt-1">Stock available: {{ product.stock }}</p>
               </div>
 
-              <div v-if="orderSuccess" class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded mb-4">
-                Order placed successfully! Order ID: {{ orderSuccess }}
+              <div v-if="addedToCart" class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded mb-4">
+                {{ quantity }} item(s) added to cart!
               </div>
 
               <div v-if="orderError" class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded mb-4">
                 {{ orderError }}
               </div>
 
-              <form @submit.prevent="handleOrder" class="space-y-4">
+              <form @submit.prevent="handleAddToCart" class="space-y-4">
                 <div>
                   <label for="quantity" class="block text-sm font-medium text-gray-700 mb-2"> Quantity </label>
                   <input
@@ -51,21 +51,28 @@
                 <div class="bg-gray-50 p-4 rounded-md">
                   <div class="flex justify-between items-center">
                     <span class="text-gray-700">Total:</span>
-                    <span class="text-2xl font-bold text-gray-900">${{ (quantity * product.price).toFixed(2) }}</span>
+                    <span class="text-2xl font-bold text-gray-900">€{{ (quantity * product.price).toFixed(2) }}</span>
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  :disabled="orderLoading || product.stock < 1"
+                  :disabled="product.stock < 1"
                   class="w-full py-3 px-4 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   :class="product.stock < 1 ? 'bg-gray-400 text-white' : 'bg-indigo-600 text-white hover:bg-indigo-700'"
                 >
-                  {{ product.stock < 1 ? "Out of Stock" : orderLoading ? "Placing Order..." : "Place Order" }}
+                  {{ product.stock < 1 ? "Out of Stock" : "Add to Cart" }}
                 </button>
               </form>
 
-              <NuxtLink to="/orders" class="mt-4 block text-center text-indigo-600 hover:text-indigo-700"> View My Orders </NuxtLink>
+              <div class="flex gap-2 mt-4">
+                <NuxtLink to="/cart" class="flex-1 text-center py-2 px-4 border border-indigo-600 text-indigo-600 rounded-md hover:bg-indigo-50">
+                  View Cart
+                </NuxtLink>
+                <NuxtLink to="/orders" class="flex-1 text-center py-2 px-4 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50">
+                  My Orders
+                </NuxtLink>
+              </div>
             </div>
           </div>
         </div>
@@ -78,18 +85,18 @@
 const route = useRoute();
 const { apiFetch } = useApi();
 const { isAuthenticated } = useAuth();
+const { addToCart } = useCart();
 
 const product = ref(null);
 const quantity = ref(1);
 const loading = ref(true);
 const error = ref("");
-const orderLoading = ref(false);
 const orderError = ref("");
-const orderSuccess = ref("");
+const addedToCart = ref(false);
 
 onMounted(async () => {
   try {
-    product.value = await apiFetch(`/products/${route.params.id}`);
+    product.value = await apiFetch(`/product/${route.params.id}`);
   } catch (err) {
     error.value = err.message || "Failed to load product";
   } finally {
@@ -97,33 +104,26 @@ onMounted(async () => {
   }
 });
 
-const handleOrder = async () => {
+const handleAddToCart = async () => {
   if (!isAuthenticated.value) {
     navigateTo("/login");
     return;
   }
 
-  orderLoading.value = true;
-  orderError.value = "";
-  orderSuccess.value = "";
-
   try {
-    const response = await apiFetch("/orders", {
-      method: "POST",
-      body: JSON.stringify({
-        product_id: product.value.id,
-        quantity: quantity.value,
-        price_per_unit: product.value.price,
-      }),
-    });
+    orderError.value = "";
+    addedToCart.value = false;
 
-    orderSuccess.value = response.order.order_id;
-    product.value.stock -= quantity.value;
-    quantity.value = 1;
+    addToCart(product.value, quantity.value);
+
+    addedToCart.value = true;
+
+    // Hide success message after 3 seconds
+    setTimeout(() => {
+      addedToCart.value = false;
+    }, 3000);
   } catch (err) {
-    orderError.value = err.message || "Failed to place order";
-  } finally {
-    orderLoading.value = false;
+    orderError.value = err.message || "Failed to add to cart";
   }
 };
 </script>

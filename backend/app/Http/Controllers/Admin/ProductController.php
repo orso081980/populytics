@@ -11,9 +11,10 @@ class ProductController extends Controller
     /**
      * Display a listing of all products.
      */
-    public function index()
+    public function index($page = null)
     {
-        $products = Product::orderBy('name')->get();
+        $page = $page ?? request()->query('page', 1);
+        $products = Product::orderBy('name')->paginate(9, ['*'], 'page', $page);
 
         return response()->json($products);
     }
