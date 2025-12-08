@@ -71,6 +71,16 @@ npm run dev
 - `POST /api/orders` - Create order
 - Admin routes under `/api/admin/*` (protected)
 
+## Seed Sample Products
+
+- **Note**: Added later just to feed the db.
+- **Seed command**:
+
+```bash
+cd backend
+php artisan db:seed --class=ProductSeeder
+```
+
 ## License
 
 MIT License
