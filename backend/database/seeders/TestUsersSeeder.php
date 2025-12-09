@@ -28,13 +28,15 @@ class TestUsersSeeder extends Seeder
         ];
 
         foreach ($testUsers as $userData) {
-            User::create([
-                'name' => $userData['name'],
-                'email' => $userData['email'],
-                'password' => Hash::make('password123'), // Same password for all test users
-                'is_admin' => false,
-                'email_verified_at' => now(),
-            ]);
+            User::updateOrCreate(
+                ['email' => $userData['email']],
+                [
+                    'name' => $userData['name'],
+                    'password' => Hash::make('password123'), // Same password for all test users
+                    'is_admin' => false,
+                    'email_verified_at' => now(),
+                ]
+            );
         }
     }
 }
