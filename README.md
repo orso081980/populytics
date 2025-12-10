@@ -1,5 +1,7 @@
 # Populytics E-Commerce Platform
 
+Version that support both Laravel and Nuxt api endpoints
+
 A full-stack e-commerce application built with Laravel (backend) and Nuxt.js (frontend).
 
 ## Tech Stack
