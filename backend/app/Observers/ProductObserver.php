@@ -22,33 +22,46 @@ class ProductObserver
 
             // Group items by order to process each order once
             $affectedOrders = collect();
-            
-            foreach ($orderItems as $item) {
-                $affectedOrders->put($item->order->id, $item->order);
+            // Get unique order IDs more efficiently using pluck
+            $affectedOrderIds = $orderItems->pluck('order.id')->unique();
+            Log::info("Affected orders: " . $affectedOrderIds->count());
+
+            // Bulk delete order items for this product
+            DB::table('order_items')->where('product_id', $product->id)->delete();
+
+            // Process each affected order
+            $ordersToDelete = [];
+            $ordersToUpdate = [];
+
+            foreach ($affectedOrderIds as $orderId) {
+                $remainingItemsCount = DB::table('order_items')
+                    ->where('order_id', DB::table('orders')->where('id', $orderId)->value('order_id'))
+                    ->count();
+
+                if ($remainingItemsCount === 0) {
+                    $ordersToDelete[] = $orderId;
+                } else {
+                    // Calculate new total using database aggregation
+                    $orderIdValue = DB::table('orders')->where('id', $orderId)->value('order_id');
+                    $newTotal = DB::table('order_items')
+                        ->where('order_id', $orderIdValue)
+                        ->selectRaw('SUM(price_per_unit * quantity) as total')
+                        ->value('total');
+                    
+                    $ordersToUpdate[$orderId] = $newTotal;
+                }
             }
 
-            Log::info("Affected orders: " . $affectedOrders->count());
+            // Bulk delete empty orders
+            if (!empty($ordersToDelete)) {
+                DB::table('orders')->whereIn('id', $ordersToDelete)->delete();
+                Log::info("Deleted " . count($ordersToDelete) . " empty orders after removing product {$product->id}");
+            }
 
-            foreach ($affectedOrders as $order) {
-                // Remove only the items for this product
-                $order->items()->where('product_id', $product->id)->delete();
-
-                // Reload remaining items
-                $order->load('items');
-
-                if ($order->items->count() === 0) {
-                    // If no items remain, delete the entire order
-                    Log::info("Deleting empty order {$order->order_id} after removing product {$product->id}");
-                    $order->delete();
-                } else {
-                    // Recalculate total from remaining items
-                    $newTotal = $order->items->sum(function ($item) {
-                        return $item->price_per_unit * $item->quantity;
-                    });
-                    
-                    $order->update(['total_amount' => $newTotal]);
-                    Log::info("Updated order {$order->order_id} total from {$order->total_amount} to {$newTotal} after removing product {$product->id}");
-                }
+            // Bulk update order totals
+            foreach ($ordersToUpdate as $orderId => $newTotal) {
+                DB::table('orders')->where('id', $orderId)->update(['total_amount' => $newTotal]);
+                Log::info("Updated order {$orderId} total to {$newTotal} after removing product {$product->id}");
             }
 
             Log::info("Product {$product->id} deletion process completed");

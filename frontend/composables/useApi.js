@@ -1,11 +1,9 @@
 export const useApi = () => {
   const config = useRuntimeConfig();
   const apiUrl = config.public.apiUrl;
-  console.log("API URL:", apiUrl);
 
   // Detect if we're using Laravel backend (port 8000) or Nuxt backend (port 3000)
   const isLaravelBackend = apiUrl.includes(":8000");
-  console.log("Backend type:", isLaravelBackend ? "Laravel" : "Nuxt");
 
   const getAuthToken = () => {
     if (import.meta.client) {

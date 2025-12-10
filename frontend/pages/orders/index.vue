@@ -61,7 +61,7 @@
 
                 <div class="text-sm text-gray-500">
                   <p class="font-semibold">Total: €{{ Number(order.total_amount).toFixed(2) }}</p>
-                  <p>Ordered: {{ new Date(order.created_at).toLocaleDateString() }}</p>
+                  <p>Ordered: {{ formatDate(order.created_at) }}</p>
                 </div>
               </div>
               <NuxtLink :to="`/order/${order.order_id}`" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium"> View Details → </NuxtLink>
@@ -117,6 +117,7 @@ definePageMeta({
 });
 
 const { apiFetch } = useApi();
+const { formatDate } = useDateFormatter();
 const paginatedOrders = ref({ data: [], current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
 const loading = ref(true);
 const error = ref("");

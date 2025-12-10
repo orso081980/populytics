@@ -1,0 +1,134 @@
+[
+  {
+    "id": 1,
+    "order_id": "ORD-CVUA2TQTVV",
+    "user_id": 5,
+    "total_amount": 135.98,
+    "status": "CANCELLED",
+    "created_at": "2025-11-16 23:30:56",
+    "updated_at": "2025-11-16 23:30:56",
+    "createdAt": "2025-11-16T22:30:56.000Z",
+    "updatedAt": "2025-11-16T22:30:56.000Z"
+  },
+  {
+    "id": 2,
+    "order_id": "ORD-SFWSORZXDU",
+    "user_id": 5,
+    "total_amount": 80,
+    "status": "COMPLETED",
+    "created_at": "2025-11-24 02:05:49",
+    "updated_at": "2025-11-24 02:05:49",
+    "createdAt": "2025-11-24T01:05:49.000Z",
+    "updatedAt": "2025-11-24T01:05:49.000Z"
+  },
+  {
+    "id": 3,
+    "order_id": "ORD-0TA0LQEC7X",
+    "user_id": 4,
+    "total_amount": 156.97,
+    "status": "PROCESSING",
+    "created_at": "2025-12-09 02:40:56",
+    "updated_at": "2025-12-09 02:40:56",
+    "createdAt": "2025-12-09T01:40:56.000Z",
+    "updatedAt": "2025-12-09T01:40:56.000Z"
+  },
+  {
+    "id": 4,
+    "order_id": "ORD-P3USPASKEE",
+    "user_id": 2,
+    "total_amount": 168.98,
+    "status": "PROCESSING",
+    "created_at": "2025-12-04 08:10:40",
+    "updated_at": "2025-12-04 08:10:40",
+    "createdAt": "2025-12-04T07:10:40.000Z",
+    "updatedAt": "2025-12-04T07:10:40.000Z"
+  },
+  {
+    "id": 5,
+    "order_id": "ORD-QNKV6XM8TO",
+    "user_id": 10,
+    "total_amount": 96.97,
+    "status": "CANCELLED",
+    "created_at": "2025-12-08 10:21:42",
+    "updated_at": "2025-12-08 10:21:42",
+    "createdAt": "2025-12-08T09:21:42.000Z",
+    "updatedAt": "2025-12-08T09:21:42.000Z"
+  },
+  {
+    "id": 6,
+    "order_id": "ORD-POUIQDKPGX",
+    "user_id": 2,
+    "total_amount": 29,
+    "status": "COMPLETED",
+    "created_at": "2025-12-01 01:59:41",
+    "updated_at": "2025-12-01 01:59:41",
+    "createdAt": "2025-12-01T00:59:41.000Z",
+    "updatedAt": "2025-12-01T00:59:41.000Z"
+  },
+  {
+    "id": 7,
+    "order_id": "ORD-FPAZ2BITCP",
+    "user_id": 2,
+    "total_amount": 26,
+    "status": "CANCELLED",
+    "created_at": "2025-11-24 10:51:56",
+    "updated_at": "2025-11-24 10:51:56",
+    "createdAt": "2025-11-24T09:51:56.000Z",
+    "updatedAt": "2025-11-24T09:51:56.000Z"
+  },
+  {
+    "id": 8,
+    "order_id": "ORD-OMHFGIMRGZ",
+    "user_id": 3,
+    "total_amount": 111.99,
+    "status": "PROCESSING",
+    "created_at": "2025-11-25 11:19:14",
+    "updated_at": "2025-11-25 11:19:14",
+    "createdAt": "2025-11-25T10:19:14.000Z",
+    "updatedAt": "2025-11-25T10:19:14.000Z"
+  },
+  {
+    "id": 9,
+    "order_id": "ORD-UPXBRG2GEI",
+    "user_id": 4,
+    "total_amount": 155.96,
+    "status": "PROCESSING",
+    "created_at": "2025-12-10 06:10:32",
+    "updated_at": "2025-12-10 06:10:32",
+    "createdAt": "2025-12-10T05:10:32.000Z",
+    "updatedAt": "2025-12-10T05:10:32.000Z"
+  },
+  {
+    "id": 10,
+    "order_id": "ORD-FBDNKH07HZ",
+    "user_id": 8,
+    "total_amount": 30.99,
+    "status": "CANCELLED",
+    "created_at": "2025-12-02 00:08:11",
+    "updated_at": "2025-12-02 00:08:11",
+    "createdAt": "2025-12-01T23:08:11.000Z",
+    "updatedAt": "2025-12-01T23:08:11.000Z"
+  },
+  {
+    "id": 11,
+    "order_id": "ORD-FRF3UBHQCT",
+    "user_id": 6,
+    "total_amount": 26,
+    "status": "ACCEPTED",
+    "created_at": "2025-11-18 10:56:48",
+    "updated_at": "2025-11-18 10:56:48",
+    "createdAt": "2025-11-18T09:56:48.000Z",
+    "updatedAt": "2025-11-18T09:56:48.000Z"
+  },
+  {
+    "id": 12,
+    "order_id": "ORD-IAH4YBMBUU",
+    "user_id": 3,
+    "total_amount": 118.97,
+    "status": "CANCELLED",
+    "created_at": "2025-12-01 14:03:52",
+    "updated_at": "2025-12-01 14:03:52",
+    "createdAt": "2025-12-01T13:03:52.000Z",
+    "updatedAt": "2025-12-01T13:03:52.000Z"
+  }
+]

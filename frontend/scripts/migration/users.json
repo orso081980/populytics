@@ -1,0 +1,123 @@
+[
+    {
+        "id": 1,
+        "name": "Marco Admin",
+        "email": "marco@tech-paw.com",
+        "email_verified_at": null,
+        "password": "$2y$12$M/7u6WTcg0thcwEuo/CxC.lxcFgw3odalarrakJ3llP8aOQHjdWx2",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:11:59",
+        "updated_at": "2025-12-10 15:11:59",
+        "is_admin": 1
+    },
+    {
+        "id": 2,
+        "name": "John Doe",
+        "email": "john.doe@example.com",
+        "email_verified_at": "2025-12-10 15:11:59",
+        "password": "$2y$12$.8EU9P3sMTxCDKsMS.4SHOE5vOQAC0Ck/sY3bN.uj6GMA0gBPWSc6",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:11:59",
+        "updated_at": "2025-12-10 15:11:59",
+        "is_admin": 0
+    },
+    {
+        "id": 3,
+        "name": "Jane Smith",
+        "email": "jane.smith@example.com",
+        "email_verified_at": "2025-12-10 15:11:59",
+        "password": "$2y$12$uQ6unrRoMQjgd.btm7k2o.c3RKypiWS3r47uQzBlC.lTwQYd2cI9C",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:11:59",
+        "updated_at": "2025-12-10 15:11:59",
+        "is_admin": 0
+    },
+    {
+        "id": 4,
+        "name": "Alice Johnson",
+        "email": "alice.johnson@example.com",
+        "email_verified_at": "2025-12-10 15:12:00",
+        "password": "$2y$12$AVBLcOOkAOA346d.aQ6OoOvOlbXKmyMnDbQHJJqkG7R/5VdgBNjSO",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:00",
+        "updated_at": "2025-12-10 15:12:00",
+        "is_admin": 0
+    },
+    {
+        "id": 5,
+        "name": "Bob Wilson",
+        "email": "bob.wilson@example.com",
+        "email_verified_at": "2025-12-10 15:12:00",
+        "password": "$2y$12$CnuxtyaKNXLULin6x0wgm.sC4AuEjtPeZhUP/Bqt9l/EmZk/hnD2S",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:00",
+        "updated_at": "2025-12-10 15:12:00",
+        "is_admin": 0
+    },
+    {
+        "id": 6,
+        "name": "Emma Brown",
+        "email": "emma.brown@example.com",
+        "email_verified_at": "2025-12-10 15:12:00",
+        "password": "$2y$12$XRV8A5lQ82eFrbLOl0iJjOyo0i.Zn89AR8/FSOsWDVoc/cKZLIdDO",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:00",
+        "updated_at": "2025-12-10 15:12:00",
+        "is_admin": 0
+    },
+    {
+        "id": 7,
+        "name": "Michael Davis",
+        "email": "michael.davis@example.com",
+        "email_verified_at": "2025-12-10 15:12:01",
+        "password": "$2y$12$Y4th479CpK2flBHZV9Zpyu.PN0hBi7uJlp6mOPa0D7lg2QV4I5jU6",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:01",
+        "updated_at": "2025-12-10 15:12:01",
+        "is_admin": 0
+    },
+    {
+        "id": 8,
+        "name": "Sarah Miller",
+        "email": "sarah.miller@example.com",
+        "email_verified_at": "2025-12-10 15:12:01",
+        "password": "$2y$12$PBrMLEoO5z.Dv8k4Hr6fVORbyPyRFGqnE.Zm3kZy.uvwqzOuBLuAi",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:01",
+        "updated_at": "2025-12-10 15:12:01",
+        "is_admin": 0
+    },
+    {
+        "id": 9,
+        "name": "David Garcia",
+        "email": "david.garcia@example.com",
+        "email_verified_at": "2025-12-10 15:12:01",
+        "password": "$2y$12$4vjZhrerVwtb7T1jkBfPMeL62H3goTil3dlUfnOGM97lvyfJhwcNG",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:01",
+        "updated_at": "2025-12-10 15:12:01",
+        "is_admin": 0
+    },
+    {
+        "id": 10,
+        "name": "Lisa Martinez",
+        "email": "lisa.martinez@example.com",
+        "email_verified_at": "2025-12-10 15:12:02",
+        "password": "$2y$12$tyZ5gtnbaTQt8RhzB47ToOZYWRumPMG/6oBRuu49wt6P3Jxm3XQm2",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:02",
+        "updated_at": "2025-12-10 15:12:02",
+        "is_admin": 0
+    },
+    {
+        "id": 11,
+        "name": "James Anderson",
+        "email": "james.anderson@example.com",
+        "email_verified_at": "2025-12-10 15:12:02",
+        "password": "$2y$12$mFwjLDC3ilAEpUk6aH5LHe4FSu5EyKZ78Z6CIo2IQkbypVY1dpSJW",
+        "remember_token": null,
+        "created_at": "2025-12-10 15:12:02",
+        "updated_at": "2025-12-10 15:12:02",
+        "is_admin": 0
+    }
+]

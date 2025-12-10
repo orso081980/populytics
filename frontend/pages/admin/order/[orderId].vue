@@ -51,7 +51,7 @@
                   <div>
                     <dt class="text-sm text-gray-500">Order Date</dt>
                     <dd class="text-base font-medium text-gray-900">
-                      {{ new Date(order.created_at).toLocaleString() }}
+                      {{ formatDateTime(order.created_at) }}
                     </dd>
                   </div>
                 </dl>
@@ -144,6 +144,7 @@ definePageMeta({
 const route = useRoute();
 const router = useRouter();
 const { apiFetch } = useApi();
+const { formatDateTime } = useDateFormatter();
 
 const order = ref(null);
 const loading = ref(true);

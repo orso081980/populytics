@@ -39,13 +39,13 @@
                   <div>
                     <dt class="text-sm text-gray-500">Account Created</dt>
                     <dd class="text-base font-medium text-gray-900">
-                      {{ new Date(user.created_at).toLocaleDateString() }}
+                      {{ formatDateTime(user.created_at) }}
                     </dd>
                   </div>
                   <div v-if="user.email_verified_at">
                     <dt class="text-sm text-gray-500">Email Verified</dt>
                     <dd class="text-base font-medium text-gray-900">
-                      {{ new Date(user.email_verified_at).toLocaleDateString() }}
+                      {{ formatDateTime(user.email_verified_at) }}
                     </dd>
                   </div>
                 </dl>
@@ -95,6 +95,7 @@ definePageMeta({
 
 const route = useRoute();
 const { apiFetch } = useApi();
+const { formatDateTime } = useDateFormatter();
 
 const user = ref(null);
 const loading = ref(true);

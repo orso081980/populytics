@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -56,25 +57,40 @@ class OrderController extends Controller
 
         // Handle stock changes when status changes
         if ($oldStatus !== 'CANCELLED' && $validated['status'] === 'CANCELLED') {
-            // Restore stock for all items
-            foreach ($order->items as $item) {
-                $item->product->increment('stock', $item->quantity);
+            // Restore stock for all items using bulk updates
+            $stockUpdates = $order->items->groupBy('product_id')->map(function ($items) {
+                return $items->sum('quantity');
+            });
+            
+            foreach ($stockUpdates as $productId => $quantity) {
+                Product::where('id', $productId)->increment('stock', $quantity);
             }
         }
         
         // If changing from cancelled to active, reduce stock
         if ($oldStatus === 'CANCELLED' && $validated['status'] !== 'CANCELLED') {
+            // Check stock availability for all items at once
+            $productIds = $order->items->pluck('product_id')->unique();
+            $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+            
+            // Validate stock availability
             foreach ($order->items as $item) {
-                if ($item->product->stock < $item->quantity) {
+                $product = $products->get($item->product_id);
+                if (!$product || $product->stock < $item->quantity) {
+                    $productName = $product ? $product->name : 'unknown product';
                     return response()->json([
-                        'message' => "Insufficient stock for {$item->product->name}"
+                        'message' => "Insufficient stock for {$productName}"
                     ], 400);
                 }
             }
             
-            // If stock is sufficient for all items, update
-            foreach ($order->items as $item) {
-                $item->product->decrement('stock', $item->quantity);
+            // If stock is sufficient for all items, update using bulk operations
+            $stockUpdates = $order->items->groupBy('product_id')->map(function ($items) {
+                return $items->sum('quantity');
+            });
+            
+            foreach ($stockUpdates as $productId => $quantity) {
+                Product::where('id', $productId)->decrement('stock', $quantity);
             }
         }
 

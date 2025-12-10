@@ -13,15 +13,12 @@ class UserObserver
      */
     public function deleting(User $user): void
     {
-        // Load user's orders with their items and products for stock restoration
-        $orders = $user->orders()->with('items.product')->get();
+        // Get order IDs for logging before deletion
+        $orderIds = $user->orders()->pluck('order_id')->toArray();
+        
+        // Bulk delete user's orders (OrderObserver will handle stock restoration)
+        $user->orders()->delete();
 
-        foreach ($orders as $order) {
-            // The OrderObserver will handle stock restoration when order is deleted
-            $order->delete();
-            Log::info("Deleted order {$order->order_id} for user {$user->id}");
-        }
-
-        Log::info("Deleted all orders for user {$user->id}");
+        Log::info("Deleted " . count($orderIds) . " orders for user {$user->id}: " . implode(', ', $orderIds));
     }
 }

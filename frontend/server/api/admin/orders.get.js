@@ -72,14 +72,22 @@ export default defineEventHandler(async (event) => {
       })
     );
 
+    setHeader(event, "Content-Type", "application/json");
+
     return {
-      data: ordersWithDetails,
       current_page: page,
-      per_page: perPage,
-      total: total,
-      last_page: Math.ceil(total / perPage),
+      data: ordersWithDetails,
+      first_page_url: `${getRequestURL(event).origin}/api/admin/orders?page=1`,
       from: 1,
+      last_page: Math.ceil(total / perPage),
+      last_page_url: `${getRequestURL(event).origin}/api/admin/orders?page=${Math.ceil(total / perPage)}`,
+      links: [],
+      next_page_url: page < Math.ceil(total / perPage) ? `${getRequestURL(event).origin}/api/admin/orders?page=${page + 1}` : null,
+      path: getRequestURL(event).pathname,
+      per_page: perPage,
+      prev_page_url: null,
       to: Math.min(perPage, total),
+      total: total,
     };
   } catch (error) {
     console.error("Admin orders fetch error:", error);

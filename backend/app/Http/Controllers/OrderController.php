@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\OrderItem;
 use App\Http\Requests\StoreOrderRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -13,46 +15,72 @@ class OrderController extends Controller
     {
         $items = $request->validated()['items'];
         
-        // Validate stock and calculate total
-        $totalAmount = 0;
-        foreach ($items as $item) {
-            $product = Product::findOrFail($item['product_id']);
+        // Extract product IDs for bulk lookup
+        $productIds = collect($items)->pluck('product_id')->unique();
+        
+        // Use transaction to ensure data consistency and prevent duplicate orders
+        return DB::transaction(function () use ($request, $items, $productIds) {
+            // Bulk fetch products to avoid N+1 queries
+            $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
             
-            if ($product->stock < $item['quantity']) {
-                return response()->json([
-                    'message' => "Insufficient stock for {$product->name}. Available: {$product->stock}, Requested: {$item['quantity']}",
-                ], 400);
+            // Validate stock and calculate total in single loop
+            $totalAmount = 0;
+            $orderItemsData = [];
+            $stockUpdates = [];
+            
+            foreach ($items as $item) {
+                $product = $products->get($item['product_id']);
+                
+                if (!$product) {
+                    throw new \Exception("Product with ID {$item['product_id']} not found");
+                }
+                
+                if ($product->stock < $item['quantity']) {
+                    throw new \Exception("Insufficient stock for {$product->name}. Available: {$product->stock}, Requested: {$item['quantity']}");
+                }
+                
+                $lineTotal = $product->price * $item['quantity'];
+                $totalAmount += $lineTotal;
+                
+                // Prepare data for bulk insert
+                $orderItemsData[] = [
+                    'product_id' => $item['product_id'],
+                    'quantity' => $item['quantity'],
+                    'price_per_unit' => $product->price,
+                    'total_price' => $lineTotal,
+                ];
+                
+                // Prepare stock updates
+                $stockUpdates[$item['product_id']] = ($stockUpdates[$item['product_id']] ?? 0) + $item['quantity'];
             }
-            
-            $totalAmount += $product->price * $item['quantity'];
-        }
 
-        // Create order with items
-        $order = Order::create([
-            'user_id' => $request->user()->id,
-            'total_amount' => $totalAmount,
-            'status' => 'ACCEPTED',
-        ]);
-
-        // Create order items and update stock
-        foreach ($items as $item) {
-            $product = Product::findOrFail($item['product_id']);
-            
-            $order->items()->create([
-                'order_id' => $order->order_id,
-                'product_id' => $item['product_id'],
-                'quantity' => $item['quantity'],
-                'price_per_unit' => $product->price,
-                'total_price' => $product->price * $item['quantity'],
+            // Create order
+            $order = Order::create([
+                'user_id' => $request->user()->id,
+                'total_amount' => $totalAmount,
+                'status' => 'ACCEPTED',
             ]);
 
-            $product->decrement('stock', $item['quantity']);
-        }
+            // Add order_id to each item data
+            foreach ($orderItemsData as &$itemData) {
+                $itemData['order_id'] = $order->order_id;
+                $itemData['created_at'] = now();
+                $itemData['updated_at'] = now();
+            }
 
-        return response()->json([
-            'message' => 'Order created successfully',
-            'order' => $order->load('items.product'),
-        ], 201);
+            // Bulk insert order items
+            OrderItem::insert($orderItemsData);
+
+            // Bulk update product stock using single query per product
+            foreach ($stockUpdates as $productId => $totalQuantity) {
+                Product::where('id', $productId)->decrement('stock', $totalQuantity);
+            }
+
+            return response()->json([
+                'message' => 'Order created successfully',
+                'order' => $order->load('items.product'),
+            ], 201);
+        });
     }
 
     public function index(Request $request, $page = null)

@@ -64,8 +64,8 @@ export default defineEventHandler(async (event) => {
       });
     }
 
-    // Generate unique order ID
-    const orderId = `ORD-${Date.now()}-${Math.random().toString(36).substring(2, 9).toUpperCase()}`;
+    // Generate unique order ID (match Laravel format)
+    const orderId = `ORD-${Math.random().toString(36).substring(2, 12).toUpperCase()}`;
 
     // Create order
     const order = await Order.create({

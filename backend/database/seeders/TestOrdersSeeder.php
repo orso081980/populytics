@@ -32,11 +32,19 @@ class TestOrdersSeeder extends Seeder
             DB::transaction(function () use ($users, $products, $statuses) {
                 $user = $users->random();
 
+                // Generate random date between 30 days ago and now
+                $startDate = now()->subDays(30);
+                $endDate = now();
+                $randomTimestamp = rand($startDate->timestamp, $endDate->timestamp);
+                $randomDate = \Carbon\Carbon::createFromTimestamp($randomTimestamp);
+
                 $order = Order::create([
                     'order_id' => 'ORD-' . strtoupper(Str::random(10)),
                     'user_id' => $user->id,
                     'total_amount' => 0,
                     'status' => $statuses[array_rand($statuses)],
+                    'created_at' => $randomDate,
+                    'updated_at' => $randomDate,
                 ]);
 
                 $itemsCount = rand(1, 5);
@@ -60,6 +68,8 @@ class TestOrdersSeeder extends Seeder
                         'quantity' => $qty,
                         'price_per_unit' => $price,
                         'total_price' => $lineTotal,
+                        'created_at' => $randomDate,
+                        'updated_at' => $randomDate,
                     ]);
 
                     $product->decrement('stock', $qty);

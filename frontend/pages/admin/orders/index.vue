@@ -53,7 +53,7 @@
                 </select>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ new Date(order.created_at).toLocaleDateString() }}
+                {{ formatDate(order.created_at) }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
                 <button @click="viewOrder(order.order_id)" class="text-blue-600 hover:text-blue-900">View</button>
@@ -117,6 +117,7 @@ definePageMeta({
 
 const { apiFetch } = useApi();
 const { isAdmin } = useAuth();
+const { formatDate } = useDateFormatter();
 
 const paginatedOrders = ref({ data: [], current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
 const loading = ref(true);

@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Order;
+use App\Models\Product;
 use Illuminate\Support\Facades\Log;
 
 class OrderObserver
@@ -18,11 +19,15 @@ class OrderObserver
             // Load items with products to restore stock
             $order->load('items.product');
             
-            foreach ($order->items as $item) {
-                if ($item->product) {
-                    $item->product->increment('stock', $item->quantity);
-                    Log::info("Restored {$item->quantity} units to product {$item->product->id}");
-                }
+            // Group items by product to handle bulk stock updates
+            $stockUpdates = $order->items->groupBy('product_id')->map(function ($items) {
+                return $items->sum('quantity');
+            });
+            
+            // Bulk update stock for each product
+            foreach ($stockUpdates as $productId => $quantity) {
+                Product::where('id', $productId)->increment('stock', $quantity);
+                Log::info("Restored {$quantity} units to product {$productId}");
             }
             
             Log::info("Stock restored for order {$order->order_id}");
