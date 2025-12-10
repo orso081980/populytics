@@ -31,7 +31,7 @@
               <td class="px-6 py-4 text-sm text-gray-900">
                 <!-- New multi-item display -->
                 <div v-if="order.items && order.items.length > 0">
-                  <div v-for="item in order.items" :key="item.id" class="mb-1">
+                  <div v-for="item in order.items.filter((item) => item.product)" :key="item.id" class="mb-1">
                     <span class="font-medium">{{ item.product?.name }}</span>
                     <span class="text-gray-500">({{ item.quantity }}x)</span>
                   </div>
@@ -43,7 +43,7 @@
                 </div>
                 <div v-else class="text-gray-400">No items</div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">€{{ order.total_amount }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">€{{ Number(order.total_amount).toFixed(2) }}</td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <select v-model="order.status" @change="updateOrderStatus(order)" class="text-sm border-gray-300 rounded-md">
                   <option value="ACCEPTED">Accepted</option>
@@ -57,7 +57,7 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
                 <button @click="viewOrder(order.order_id)" class="text-blue-600 hover:text-blue-900">View</button>
-                <button @click="deleteOrder(order.id)" class="text-red-600 hover:text-red-900"> Delete </button>
+                <button @click="deleteOrder(order.order_id)" class="text-red-600 hover:text-red-900"> Delete </button>
               </td>
             </tr>
           </tbody>
@@ -142,7 +142,8 @@ if (!isAdmin.value) {
 const fetchOrders = async (page = 1) => {
   try {
     loading.value = true;
-    const url = page > 1 ? `/admin/orders/${page}` : "/admin/orders";
+    const timestamp = Date.now();
+    const url = page > 1 ? `/admin/orders/${page}?_=${timestamp}` : `/admin/orders?_=${timestamp}`;
     paginatedOrders.value = await apiFetch(url);
   } catch (err) {
     error.value = err.message || "Failed to load orders";
@@ -158,7 +159,7 @@ const viewOrder = (orderId) => {
 
 const updateOrderStatus = async (order) => {
   try {
-    await apiFetch(`/admin/order/${order.id}`, {
+    await apiFetch(`/admin/order/${order.order_id}`, {
       method: "PUT",
       body: JSON.stringify({
         status: order.status,
@@ -171,11 +172,11 @@ const updateOrderStatus = async (order) => {
   }
 };
 
-const deleteOrder = async (id) => {
+const deleteOrder = async (orderId) => {
   if (!confirm("Are you sure you want to delete this order?")) return;
 
   try {
-    await apiFetch(`/admin/order/${id}`, {
+    await apiFetch(`/admin/order/${orderId}`, {
       method: "DELETE",
     });
     await fetchOrders();
