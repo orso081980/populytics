@@ -22,21 +22,22 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'product_id' => 'required|integer|exists:products,id',
-            'quantity' => 'required|integer|min:1',
-            'price_per_unit' => 'required|numeric|min:0.01',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|integer|exists:products,id',
+            'items.*.quantity' => 'required|integer|min:1',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'product_id.required' => 'Product ID is required',
-            'product_id.exists' => 'Product does not exist',
-            'quantity.required' => 'Quantity is required',
-            'quantity.min' => 'Quantity must be greater than 0',
-            'price_per_unit.required' => 'Price per unit is required',
-            'price_per_unit.min' => 'Price per unit must be greater than 0',
+            'items.required' => 'Order items are required',
+            'items.array' => 'Items must be an array',
+            'items.min' => 'At least one item is required',
+            'items.*.product_id.required' => 'Product ID is required for each item',
+            'items.*.product_id.exists' => 'One or more products do not exist',
+            'items.*.quantity.required' => 'Quantity is required for each item',
+            'items.*.quantity.min' => 'Quantity must be greater than 0 for each item',
         ];
     }
 }

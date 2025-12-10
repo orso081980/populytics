@@ -31,31 +31,59 @@
             <div class="grid md:grid-cols-2 gap-8">
               <div>
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Information</h2>
-                <dl class="space-y-2">
+                <dl class="space-y-3">
                   <div>
                     <dt class="text-sm text-gray-500">Order ID</dt>
                     <dd class="text-base font-medium text-gray-900">{{ order.order_id }}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm text-gray-500">Order Date</dt>
-                    <dd class="text-base font-medium text-gray-900">
-                      {{ new Date(order.created_at).toLocaleDateString() }}
-                    </dd>
+                    <dt class="text-sm text-gray-500">Database ID</dt>
+                    <dd class="text-base font-medium text-gray-900">{{ order.id }}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm text-gray-500">Customer ID</dt>
-                    <dd class="text-base font-medium text-gray-900">{{ order.user_id }}</dd>
+                    <dt class="text-sm text-gray-500">Total Amount</dt>
+                    <dd class="text-base font-medium text-gray-900">€{{ Number(order.total_amount).toFixed(2) }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-sm text-gray-500">Order Date</dt>
+                    <dd class="text-base font-medium text-gray-900">
+                      {{ new Date(order.created_at).toLocaleString() }}
+                    </dd>
                   </div>
                 </dl>
               </div>
 
               <div>
-                <h2 class="text-lg font-semibold text-gray-900 mb-4">Product Details</h2>
-                <div class="flex gap-4">
-                  <img :src="order.product.image_url" :alt="order.product.name" class="w-24 h-24 object-cover rounded-md" />
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Customer Information</h2>
+                <dl class="space-y-3">
                   <div>
-                    <h3 class="font-medium text-gray-900">{{ order.product.name }}</h3>
-                    <p class="text-sm text-gray-600 mt-1">{{ order.product.description }}</p>
+                    <dt class="text-sm text-gray-500">Customer Name</dt>
+                    <dd class="text-base font-medium text-gray-900">{{ order.user?.name || "N/A" }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-sm text-gray-500">Email</dt>
+                    <dd class="text-base font-medium text-gray-900">{{ order.user?.email || "N/A" }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-sm text-gray-500">User ID</dt>
+                    <dd class="text-base font-medium text-gray-900">{{ order.user_id }}</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="mt-8 border-t pt-6">
+              <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Items</h2>
+              <div class="space-y-4">
+                <div v-for="item in order.items.filter((item) => item.product)" :key="item.id" class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                  <img :src="item.product?.image_url" :alt="item.product?.name" class="w-20 h-20 object-cover rounded" />
+                  <div class="flex-1">
+                    <h3 class="font-medium text-gray-900">{{ item.product?.name || "Product N/A" }}</h3>
+                    <p class="text-sm text-gray-600">Price: €{{ Number(item.price_per_unit).toFixed(2) }}</p>
+                    <p class="text-sm text-gray-600">Quantity: {{ item.quantity }}</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="font-semibold text-gray-900">€{{ (item.price_per_unit * item.quantity).toFixed(2) }}</p>
                   </div>
                 </div>
               </div>
@@ -63,20 +91,10 @@
 
             <div class="mt-8 border-t pt-6">
               <h2 class="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
-              <dl class="space-y-2">
-                <div class="flex justify-between">
-                  <dt class="text-gray-600">Quantity</dt>
-                  <dd class="font-medium text-gray-900">{{ order.quantity }}</dd>
-                </div>
-                <div class="flex justify-between">
-                  <dt class="text-gray-600">Price per Unit</dt>
-                  <dd class="font-medium text-gray-900">${{ order.price_per_unit }}</dd>
-                </div>
-                <div class="flex justify-between text-lg font-bold border-t pt-2">
-                  <dt class="text-gray-900">Total Amount</dt>
-                  <dd class="text-indigo-600">${{ order.total_amount }}</dd>
-                </div>
-              </dl>
+              <div class="flex justify-between text-lg font-bold">
+                <dt class="text-gray-900">Total Amount</dt>
+                <dd class="text-indigo-600">€{{ Number(order.total_amount).toFixed(2) }}</dd>
+              </div>
             </div>
           </div>
         </div>
@@ -99,7 +117,7 @@ const error = ref("");
 
 onMounted(async () => {
   try {
-    order.value = await apiFetch(`/orders/${route.params.id}`);
+    order.value = await apiFetch(`/order/${route.params.orderId}`);
   } catch (err) {
     error.value = err.message || "Failed to load order";
   } finally {

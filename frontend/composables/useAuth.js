@@ -1,10 +1,13 @@
 export const useAuth = () => {
-  const { apiFetch, setAuthToken, removeAuthToken, getAuthToken } = useApi();
+  const { apiFetch, setAuthToken, removeAuthToken, getAuthToken, initCsrf } = useApi();
   const user = useState("user", () => null);
   const isAuthenticated = computed(() => !!user.value);
   const isAdmin = computed(() => user.value?.is_admin === true);
 
   const register = async (name, email, password, password_confirmation) => {
+    // Initialize CSRF token for SPA authentication (Laravel only)
+    await initCsrf();
+
     const data = await apiFetch("/register", {
       method: "POST",
       body: JSON.stringify({ name, email, password, password_confirmation }),
@@ -17,6 +20,9 @@ export const useAuth = () => {
   };
 
   const login = async (email, password) => {
+    // Initialize CSRF token for SPA authentication (Laravel only)
+    await initCsrf();
+
     const data = await apiFetch("/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
@@ -45,6 +51,7 @@ export const useAuth = () => {
       const data = await apiFetch("/user");
       user.value = data;
     } catch (error) {
+      console.log("User fetch error:", error.message || error);
       removeAuthToken();
       user.value = null;
     }
@@ -53,6 +60,8 @@ export const useAuth = () => {
   const checkAuth = async () => {
     const token = getAuthToken();
     if (token && !user.value) {
+      // Initialize CSRF token for SPA session (Laravel only)
+      await initCsrf();
       await fetchUser();
     }
   };

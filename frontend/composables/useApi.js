@@ -1,6 +1,11 @@
 export const useApi = () => {
   const config = useRuntimeConfig();
   const apiUrl = config.public.apiUrl;
+  console.log("API URL:", apiUrl);
+
+  // Detect if we're using Laravel backend (port 8000) or Nuxt backend (port 3000)
+  const isLaravelBackend = apiUrl.includes(":8000");
+  console.log("Backend type:", isLaravelBackend ? "Laravel" : "Nuxt");
 
   const getAuthToken = () => {
     if (import.meta.client) {
@@ -21,8 +26,14 @@ export const useApi = () => {
     }
   };
 
-  // Initialize CSRF token for SPA
+  // Initialize CSRF token for Laravel/Sanctum SPA
   const initCsrf = async () => {
+    // Only initialize CSRF for Laravel backend
+    if (!isLaravelBackend) {
+      console.log("Skipping CSRF initialization - using Nuxt backend");
+      return;
+    }
+
     if (import.meta.client) {
       try {
         const baseUrl = apiUrl.replace("/api", "");
@@ -38,6 +49,7 @@ export const useApi = () => {
         if (!response.ok) {
           throw new Error(`CSRF request failed: ${response.status}`);
         }
+        console.log("CSRF token initialized for Laravel backend");
       } catch (error) {
         console.error("CSRF initialization failed:", error);
         throw error;
@@ -54,14 +66,26 @@ export const useApi = () => {
       ...options.headers,
     };
 
+    // Add Laravel-specific headers if using Laravel backend
+    if (isLaravelBackend) {
+      headers["X-Requested-With"] = "XMLHttpRequest";
+    }
+
     if (token) {
       headers["Authorization"] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${apiUrl}${endpoint}`, {
+    const fetchOptions = {
       ...options,
       headers,
-    });
+    };
+
+    // Include credentials for Laravel backend (CSRF cookies)
+    if (isLaravelBackend) {
+      fetchOptions.credentials = "include";
+    }
+
+    const response = await fetch(`${apiUrl}${endpoint}`, fetchOptions);
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ message: "An error occurred" }));
@@ -76,5 +100,7 @@ export const useApi = () => {
     setAuthToken,
     removeAuthToken,
     getAuthToken,
+    initCsrf,
+    isLaravelBackend,
   };
 };

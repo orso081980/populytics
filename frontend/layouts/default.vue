@@ -5,7 +5,7 @@
         <div class="flex justify-between h-16">
           <div class="flex items-center">
             <NuxtLink to="/" class="flex items-center">
-              <img width="80" src="/tudelft-logo.png" alt="logo" />
+              <img width="80" src="/tudelft-logo.svg" alt="logo" />
             </NuxtLink>
             <div class="hidden sm:ml-8 sm:flex sm:space-x-8">
               <NuxtLink to="/products" class="inline-flex items-center px-1 pt-1 text-sm font-medium text-gray-900 hover:text-indigo-600"> Products </NuxtLink>
@@ -18,6 +18,22 @@
             </div>
           </div>
           <div class="flex items-center space-x-4">
+            <NuxtLink v-if="isAuthenticated" to="/cart" class="relative p-2 text-gray-700 hover:text-indigo-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                />
+              </svg>
+              <span
+                v-if="cartCount > 0"
+                class="absolute -top-1 -right-1 bg-indigo-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center"
+              >
+                {{ cartCount }}
+              </span>
+            </NuxtLink>
             <template v-if="isAuthenticated">
               <span class="text-sm text-gray-700">{{ user?.name }}</span>
               <button @click="handleLogout" class="text-sm font-medium text-gray-700 hover:text-indigo-600"> Logout </button>
@@ -44,7 +60,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="grid md:grid-cols-3 gap-8">
           <div>
-            <a href="/"><img width="80" src="/tudelft-logo.png" alt="logo" class="mb-4" /></a>
+            <a href="/"><img width="80" src="/tudelft-logo-white.svg" alt="logo" class="mb-4" /></a>
             <p class="text-gray-400 text-sm"> Modern e-commerce platform built with Laravel and Nuxt. </p>
           </div>
           <div>
@@ -70,6 +86,7 @@
 
 <script setup>
 const { user, isAuthenticated, isAdmin, logout, checkAuth } = useAuth();
+const { cartCount } = useCart();
 
 onMounted(() => {
   checkAuth();

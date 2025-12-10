@@ -7,9 +7,10 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index($page = null)
     {
-        $products = Product::all();
+        $page = $page ?? request()->query('page', 1);
+        $products = Product::paginate(9, ['*'], 'page', $page);
         
         return response()->json($products);
     }

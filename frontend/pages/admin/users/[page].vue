@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div class="flex justify-between items-center mb-8">
         <h1 class="text-3xl font-bold text-gray-900">Manage Users</h1>
-        <button @click="showCreateModal = true" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"> Add User </button>
+        <NuxtLink to="/admin/users" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"> Back to Page 1 </NuxtLink>
       </div>
 
       <div v-if="loading" class="text-center py-12">
@@ -27,7 +27,7 @@
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
-            <tr v-for="user in users" :key="user.id">
+            <tr v-for="user in paginatedUsers.data" :key="user.id">
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.id }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.name }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.email }}</td>
@@ -37,6 +37,7 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ user.orders_count || 0 }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
+                <button @click="viewUser(user.id)" class="text-blue-600 hover:text-blue-900">View</button>
                 <button @click="editUser(user)" class="text-indigo-600 hover:text-indigo-900"> Edit </button>
                 <button v-if="user.id !== 1 && user.email !== 'marco@tech-paw.com'" @click="deleteUser(user.id)" class="text-red-600 hover:text-red-900">
                   Delete
@@ -46,12 +47,42 @@
             </tr>
           </tbody>
         </table>
+
+        <!-- Pagination -->
+        <div v-if="paginatedUsers.last_page > 1" class="px-6 py-4 border-t flex items-center justify-between">
+          <div class="text-sm text-gray-700"> Showing {{ paginatedUsers.from }} to {{ paginatedUsers.to }} of {{ paginatedUsers.total }} users </div>
+          <div class="flex gap-2">
+            <NuxtLink
+              :to="currentPage > 1 ? (currentPage === 2 ? '/admin/users' : `/admin/users/${currentPage - 1}`) : '/admin/users'"
+              :class="['px-3 py-1 border rounded-md', currentPage === 1 ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:bg-gray-50']"
+            >
+              Previous
+            </NuxtLink>
+            <NuxtLink
+              v-for="page in visiblePages"
+              :key="page"
+              :to="page === 1 ? '/admin/users' : `/admin/users/${page}`"
+              :class="['px-3 py-1 border rounded-md', page === currentPage ? 'bg-indigo-600 text-white' : 'hover:bg-gray-50']"
+            >
+              {{ page }}
+            </NuxtLink>
+            <NuxtLink
+              :to="currentPage < paginatedUsers.last_page ? `/admin/users/${currentPage + 1}` : `/admin/users/${currentPage}`"
+              :class="[
+                'px-3 py-1 border rounded-md',
+                currentPage === paginatedUsers.last_page ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:bg-gray-50',
+              ]"
+            >
+              Next
+            </NuxtLink>
+          </div>
+        </div>
       </div>
 
-      <!-- Create/Edit Modal -->
-      <div v-if="showCreateModal || editingUser" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+      <!-- Edit Modal -->
+      <div v-if="editingUser" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-lg p-6 max-w-md w-full">
-          <h2 class="text-xl font-bold mb-4">{{ editingUser ? "Edit User" : "Create User" }}</h2>
+          <h2 class="text-xl font-bold mb-4">Edit User</h2>
           <form @submit.prevent="saveUser">
             <div class="space-y-4">
               <div>
@@ -63,19 +94,19 @@
                 <input v-model="userForm.email" type="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md" />
               </div>
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1"> Password {{ editingUser ? "(leave blank to keep current)" : "" }} </label>
-                <input v-model="userForm.password" type="password" :required="!editingUser" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+                <label class="block text-sm font-medium text-gray-700 mb-1">Password (leave blank to keep current)</label>
+                <input v-model="userForm.password" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
               </div>
-              <div class="flex items-center">
-                <input v-model="userForm.is_admin" type="checkbox" id="is_admin" class="h-4 w-4 text-indigo-600 border-gray-300 rounded" />
-                <label for="is_admin" class="ml-2 block text-sm text-gray-700"> Admin User </label>
+              <div>
+                <label class="flex items-center space-x-2">
+                  <input v-model="userForm.is_admin" type="checkbox" class="rounded border-gray-300" />
+                  <span class="text-sm font-medium text-gray-700">Admin User</span>
+                </label>
               </div>
             </div>
             <div class="flex justify-end space-x-3 mt-6">
-              <button type="button" @click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"> Cancel </button>
-              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">
-                {{ editingUser ? "Update" : "Create" }}
-              </button>
+              <button type="button" @click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Update</button>
             </div>
           </form>
         </div>
@@ -86,16 +117,16 @@
 
 <script setup>
 definePageMeta({
-  middleware: "auth",
+  middleware: ["auth", "admin"],
 });
 
+const route = useRoute();
 const { apiFetch } = useApi();
 const { isAdmin } = useAuth();
 
-const users = ref([]);
+const paginatedUsers = ref({ data: [], current_page: 1, last_page: 1 });
 const loading = ref(true);
-const error = ref(null);
-const showCreateModal = ref(false);
+const error = ref("");
 const editingUser = ref(null);
 const userForm = ref({
   name: "",
@@ -104,7 +135,23 @@ const userForm = ref({
   is_admin: false,
 });
 
-// Redirect if not admin
+const currentPage = computed(() => {
+  const page = parseInt(route.params.page);
+  return isNaN(page) ? 1 : page;
+});
+
+const visiblePages = computed(() => {
+  const pages = [];
+  const current = currentPage.value;
+  const last = paginatedUsers.value.last_page;
+  const start = Math.max(1, current - 2);
+  const end = Math.min(last, current + 2);
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
+
 if (!isAdmin.value) {
   navigateTo("/");
 }
@@ -112,12 +159,19 @@ if (!isAdmin.value) {
 const fetchUsers = async () => {
   try {
     loading.value = true;
-    users.value = await apiFetch("/admin/users");
+    const page = currentPage.value;
+    const url = page > 1 ? `/admin/users/${page}` : "/admin/users";
+    paginatedUsers.value = await apiFetch(url);
   } catch (err) {
     error.value = err.message || "Failed to load users";
   } finally {
     loading.value = false;
   }
+};
+
+const viewUser = (userId) => {
+  console.log("Navigating to user:", userId);
+  navigateTo(`/admin/user/${userId}`);
 };
 
 const editUser = (user) => {
@@ -131,7 +185,6 @@ const editUser = (user) => {
 };
 
 const closeModal = () => {
-  showCreateModal.value = false;
   editingUser.value = null;
   userForm.value = {
     name: "",
@@ -144,21 +197,14 @@ const closeModal = () => {
 const saveUser = async () => {
   try {
     const payload = { ...userForm.value };
-    if (editingUser.value && !payload.password) {
+    if (!payload.password) {
       delete payload.password;
     }
 
-    if (editingUser.value) {
-      await apiFetch(`/admin/users/${editingUser.value.id}`, {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      });
-    } else {
-      await apiFetch("/admin/users", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-    }
+    await apiFetch(`/admin/user/${editingUser.value.id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
     closeModal();
     await fetchUsers();
   } catch (err) {
@@ -170,7 +216,7 @@ const deleteUser = async (id) => {
   if (!confirm("Are you sure you want to delete this user?")) return;
 
   try {
-    await apiFetch(`/admin/users/${id}`, {
+    await apiFetch(`/admin/user/${id}`, {
       method: "DELETE",
     });
     await fetchUsers();
@@ -178,6 +224,14 @@ const deleteUser = async (id) => {
     error.value = err.message || "Failed to delete user";
   }
 };
+
+// Watch for route changes
+watch(
+  () => route.params.page,
+  () => {
+    fetchUsers();
+  }
+);
 
 onMounted(() => {
   fetchUsers();

@@ -12,11 +12,12 @@ class UserController extends Controller
     /**
      * Display a listing of all users.
      */
-    public function index()
+    public function index($page = null)
     {
+        $page = $page ?? request()->query('page', 1);
         $users = User::withCount('orders')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->paginate(9, ['*'], 'page', $page);
 
         return response()->json($users);
     }
