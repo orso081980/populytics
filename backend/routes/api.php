@@ -25,8 +25,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Order routes - use order_id (string) not database id
     Route::post('/orders', [OrderController::class, 'store']);
     Route::get('/orders', [OrderController::class, 'index']);
-    Route::get('/orders/{page}', [OrderController::class, 'index'])->where('page', '[0-9]+');
-    Route::get('/orders/{orderId}', [OrderController::class, 'show']);
+    Route::get('/orders/{page}', [OrderController::class, 'index'])->where('page', '[1-9][0-9]*');
+    Route::get('/order/{orderId}', [OrderController::class, 'show']);
     
     // Admin routes
     Route::middleware('admin')->prefix('admin')->group(function () {

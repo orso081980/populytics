@@ -76,6 +76,41 @@
           </div>
         </div>
       </div>
+
+      <!-- Edit Modal -->
+      <div v-if="editingProduct" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full">
+          <h2 class="text-xl font-bold mb-4">Edit Product</h2>
+          <form @submit.prevent="saveProduct">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <input v-model="productForm.name" type="text" required class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea v-model="productForm.description" required rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md"></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Price</label>
+                <input v-model="productForm.price" type="number" step="0.01" required class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+                <input v-model="productForm.stock" type="number" required class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+                <input v-model="productForm.image_url" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-6">
+              <button type="button" @click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Update</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   </NuxtLayout>
 </template>
@@ -92,6 +127,14 @@ const { isAdmin } = useAuth();
 const paginatedProducts = ref({ data: [], current_page: 1, last_page: 1 });
 const loading = ref(true);
 const error = ref("");
+const editingProduct = ref(null);
+const productForm = ref({
+  name: "",
+  description: "",
+  price: "",
+  stock: "",
+  image_url: "",
+});
 
 const currentPage = computed(() => {
   const page = parseInt(route.params.page);
@@ -128,8 +171,32 @@ const fetchProducts = async () => {
 };
 
 const editProduct = (product) => {
-  // Navigate to main admin products page for editing
-  navigateTo(`/admin/products?edit=${product.id}`);
+  editingProduct.value = product;
+  productForm.value = { ...product };
+};
+
+const closeModal = () => {
+  editingProduct.value = null;
+  productForm.value = {
+    name: "",
+    description: "",
+    price: "",
+    stock: "",
+    image_url: "",
+  };
+};
+
+const saveProduct = async () => {
+  try {
+    await apiFetch(`/admin/product/${editingProduct.value.id}`, {
+      method: "PUT",
+      body: JSON.stringify(productForm.value),
+    });
+    closeModal();
+    await fetchProducts();
+  } catch (err) {
+    error.value = err.message || "Failed to save product";
+  }
 };
 
 const deleteProduct = async (id) => {

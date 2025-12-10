@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             ProductSeeder::class,
             TestUsersSeeder::class,
+            TestOrdersSeeder::class,
         ]);
     }
 }

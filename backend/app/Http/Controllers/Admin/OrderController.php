@@ -93,22 +93,16 @@ class OrderController extends Controller
     {
         // Check if it's a numeric ID or order_id string
         if (is_numeric($orderId)) {
-            $order = Order::with('items.product')->findOrFail($orderId);
+            $order = Order::findOrFail($orderId);
         } else {
-            $order = Order::with('items.product')->where('order_id', $orderId)->firstOrFail();
+            $order = Order::where('order_id', $orderId)->firstOrFail();
         }
         
-        // Restore stock for all items if order wasn't already cancelled
-        if ($order->status !== 'CANCELLED') {
-            foreach ($order->items as $item) {
-                $item->product->increment('stock', $item->quantity);
-            }
-        }
-        
+        // Stock restoration is handled automatically by Order model's deleting event
         $order->delete();
 
         return response()->json([
-            'message' => 'Order deleted successfully'
+            'message' => 'Order deleted successfully and stock restored'
         ]);
     }
 }

@@ -78,6 +78,39 @@
           </div>
         </div>
       </div>
+
+      <!-- Edit Modal -->
+      <div v-if="editingUser" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full">
+          <h2 class="text-xl font-bold mb-4">Edit User</h2>
+          <form @submit.prevent="saveUser">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <input v-model="userForm.name" type="text" required class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input v-model="userForm.email" type="email" required class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Password (leave blank to keep current)</label>
+                <input v-model="userForm.password" type="password" class="w-full px-3 py-2 border border-gray-300 rounded-md" />
+              </div>
+              <div>
+                <label class="flex items-center space-x-2">
+                  <input v-model="userForm.is_admin" type="checkbox" class="rounded border-gray-300" />
+                  <span class="text-sm font-medium text-gray-700">Admin User</span>
+                </label>
+              </div>
+            </div>
+            <div class="flex justify-end space-x-3 mt-6">
+              <button type="button" @click="closeModal" class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">Cancel</button>
+              <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700">Update</button>
+            </div>
+          </form>
+        </div>
+      </div>
     </div>
   </NuxtLayout>
 </template>
@@ -94,6 +127,13 @@ const { isAdmin } = useAuth();
 const paginatedUsers = ref({ data: [], current_page: 1, last_page: 1 });
 const loading = ref(true);
 const error = ref("");
+const editingUser = ref(null);
+const userForm = ref({
+  name: "",
+  email: "",
+  password: "",
+  is_admin: false,
+});
 
 const currentPage = computed(() => {
   const page = parseInt(route.params.page);
@@ -135,8 +175,41 @@ const viewUser = (userId) => {
 };
 
 const editUser = (user) => {
-  // Navigate to main admin users page for editing
-  navigateTo(`/admin/users?edit=${user.id}`);
+  editingUser.value = user;
+  userForm.value = {
+    name: user.name,
+    email: user.email,
+    password: "",
+    is_admin: user.is_admin,
+  };
+};
+
+const closeModal = () => {
+  editingUser.value = null;
+  userForm.value = {
+    name: "",
+    email: "",
+    password: "",
+    is_admin: false,
+  };
+};
+
+const saveUser = async () => {
+  try {
+    const payload = { ...userForm.value };
+    if (!payload.password) {
+      delete payload.password;
+    }
+
+    await apiFetch(`/admin/user/${editingUser.value.id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    closeModal();
+    await fetchUsers();
+  } catch (err) {
+    error.value = err.message || "Failed to save user";
+  }
 };
 
 const deleteUser = async (id) => {

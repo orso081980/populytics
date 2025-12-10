@@ -12,13 +12,13 @@
           {{ error }}
         </div>
 
-        <div v-else-if="orders.length === 0" class="text-center py-12">
+        <div v-else-if="paginatedOrders.data.length === 0" class="text-center py-12">
           <p class="text-gray-600 mb-4">You haven't placed any orders yet.</p>
           <NuxtLink to="/products" class="text-indigo-600 hover:text-indigo-700"> Browse Products </NuxtLink>
         </div>
 
         <div v-else class="space-y-4">
-          <div v-for="order in orders" :key="order.id" class="bg-white rounded-lg shadow-md p-6">
+          <div v-for="order in paginatedOrders.data" :key="order.id" class="bg-white rounded-lg shadow-md p-6">
             <div class="flex items-start justify-between">
               <div class="flex-1">
                 <div class="flex items-center gap-4 mb-2">
@@ -37,11 +37,15 @@
 
                 <!-- Display order items -->
                 <div v-if="order.items && order.items.length > 0" class="mb-3">
-                  <div v-for="item in order.items" :key="item.id" class="flex items-center gap-3 mb-2">
-                    <img :src="item.product.image_url" :alt="item.product.name" class="w-12 h-12 object-cover rounded" />
+                  <div v-for="item in order.items.filter((item) => item.product)" :key="item.id" class="flex items-center gap-3 mb-2">
+                    <img
+                      :src="item.product?.image_url || '/placeholder-product.jpg'"
+                      :alt="item.product?.name || 'Product'"
+                      class="w-12 h-12 object-cover rounded"
+                    />
                     <div>
-                      <p class="text-gray-800 font-medium">{{ item.product.name }}</p>
-                      <p class="text-sm text-gray-500">Quantity: {{ item.quantity }} × €{{ item.price_per_unit }}</p>
+                      <p class="text-gray-800 font-medium">{{ item.product?.name || "Product N/A" }}</p>
+                      <p class="text-sm text-gray-500">Quantity: {{ item.quantity }} × €{{ Number(item.price_per_unit).toFixed(2) }}</p>
                     </div>
                   </div>
                 </div>
@@ -51,17 +55,55 @@
                   <p class="text-gray-600">{{ order.product.name }}</p>
                   <div class="text-sm text-gray-500">
                     <p>Quantity: {{ order.quantity }}</p>
-                    <p>Price per unit: €{{ order.price_per_unit }}</p>
+                    <p>Price per unit: €{{ Number(order.price_per_unit).toFixed(2) }}</p>
                   </div>
                 </div>
 
                 <div class="text-sm text-gray-500">
-                  <p class="font-semibold">Total: €{{ order.total_amount }}</p>
+                  <p class="font-semibold">Total: €{{ Number(order.total_amount).toFixed(2) }}</p>
                   <p>Ordered: {{ new Date(order.created_at).toLocaleDateString() }}</p>
                 </div>
               </div>
-              <NuxtLink :to="`/orders/${order.order_id}`" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium"> View Details → </NuxtLink>
+              <NuxtLink :to="`/order/${order.order_id}`" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium"> View Details → </NuxtLink>
             </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div v-if="paginatedOrders.last_page > 1" class="mt-8 flex items-center justify-center">
+          <div class="flex gap-2">
+            <NuxtLink
+              :to="
+                paginatedOrders.current_page > 1 ? (paginatedOrders.current_page === 2 ? '/orders' : `/orders/${paginatedOrders.current_page - 1}`) : '/orders'
+              "
+              :class="[
+                'px-3 py-1 border rounded-md',
+                paginatedOrders.current_page === 1 ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:bg-gray-50',
+              ]"
+            >
+              Previous
+            </NuxtLink>
+            <NuxtLink
+              v-for="page in visiblePages"
+              :key="page"
+              :to="page === 1 ? '/orders' : `/orders/${page}`"
+              :class="['px-3 py-1 border rounded-md', page === paginatedOrders.current_page ? 'bg-indigo-600 text-white' : 'hover:bg-gray-50']"
+            >
+              {{ page }}
+            </NuxtLink>
+            <NuxtLink
+              :to="
+                paginatedOrders.current_page < paginatedOrders.last_page
+                  ? `/orders/${paginatedOrders.current_page + 1}`
+                  : `/orders/${paginatedOrders.current_page}`
+              "
+              :class="[
+                'px-3 py-1 border rounded-md',
+                paginatedOrders.current_page === paginatedOrders.last_page ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'hover:bg-gray-50',
+              ]"
+            >
+              Next
+            </NuxtLink>
           </div>
         </div>
       </div>
@@ -75,13 +117,27 @@ definePageMeta({
 });
 
 const { apiFetch } = useApi();
-const orders = ref([]);
+const paginatedOrders = ref({ data: [], current_page: 1, last_page: 1, from: 0, to: 0, total: 0 });
 const loading = ref(true);
 const error = ref("");
 
+const visiblePages = computed(() => {
+  const pages = [];
+  const current = paginatedOrders.value.current_page;
+  const last = paginatedOrders.value.last_page;
+  const start = Math.max(1, current - 2);
+  const end = Math.min(last, current + 2);
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+  return pages;
+});
+
 onMounted(async () => {
   try {
-    orders.value = await apiFetch("/orders");
+    // Add cache-busting timestamp to ensure fresh data
+    const timestamp = Date.now();
+    paginatedOrders.value = await apiFetch(`/orders?_=${timestamp}`);
   } catch (err) {
     error.value = err.message || "Failed to load orders";
   } finally {

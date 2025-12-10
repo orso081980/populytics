@@ -7,7 +7,8 @@ export default defineNuxtConfig({
   
   runtimeConfig: {
     public: {
-      apiUrl: 'http://localhost:8000/api'
+      apiUrl: process.env.NUXT_PUBLIC_API_URL || '',
+      mongodbUri: process.env.MONGODB_URI || ''
     }
   },
   

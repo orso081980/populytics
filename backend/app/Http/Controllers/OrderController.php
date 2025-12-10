@@ -3,43 +3,31 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
+use App\Http\Requests\StoreOrderRequest;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreOrderRequest $request)
     {
-        $request->validate([
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
-            'items.*.quantity' => 'required|integer|min:1',
-        ]);
-
-        $items = $request->input('items');
+        $items = $request->validated()['items'];
+        
+        // Validate stock and calculate total
         $totalAmount = 0;
-
-        // Validate stock for all items first
         foreach ($items as $item) {
-            $product = Product::find($item['product_id']);
+            $product = Product::findOrFail($item['product_id']);
             
-            if (!$product) {
-                return response()->json([
-                    'message' => "Product {$item['product_id']} not found",
-                ], 404);
-            }
-
             if ($product->stock < $item['quantity']) {
                 return response()->json([
                     'message' => "Insufficient stock for {$product->name}. Available: {$product->stock}, Requested: {$item['quantity']}",
                 ], 400);
             }
-
+            
             $totalAmount += $product->price * $item['quantity'];
         }
 
-        // Create the order
+        // Create order with items
         $order = Order::create([
             'user_id' => $request->user()->id,
             'total_amount' => $totalAmount,
@@ -48,18 +36,16 @@ class OrderController extends Controller
 
         // Create order items and update stock
         foreach ($items as $item) {
-            $product = Product::find($item['product_id']);
-            $itemTotal = $product->price * $item['quantity'];
-
+            $product = Product::findOrFail($item['product_id']);
+            
             $order->items()->create([
                 'order_id' => $order->order_id,
                 'product_id' => $item['product_id'],
                 'quantity' => $item['quantity'],
                 'price_per_unit' => $product->price,
-                'total_price' => $itemTotal,
+                'total_price' => $product->price * $item['quantity'],
             ]);
 
-            // Update product stock
             $product->decrement('stock', $item['quantity']);
         }
 
@@ -69,19 +55,20 @@ class OrderController extends Controller
         ], 201);
     }
 
-    public function index(Request $request)
+    public function index(Request $request, $page = null)
     {
+        $page = $page ?? $request->query('page', 1);
         $orders = Order::with('items.product')
             ->where('user_id', $request->user()->id)
-            ->latest()
-            ->get();
+            ->orderBy('created_at', 'desc')
+            ->paginate(9, ['*'], 'page', $page);
 
         return response()->json($orders);
     }
 
     public function show(Request $request, $orderId)
     {
-        $order = Order::with('items.product')->where('order_id', $orderId)->first();
+        $order = Order::with(['user', 'items.product'])->where('order_id', $orderId)->first();
 
         if (!$order) {
             return response()->json([
