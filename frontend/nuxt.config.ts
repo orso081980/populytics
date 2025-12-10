@@ -6,9 +6,13 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss'],
   
   runtimeConfig: {
+    // Server-only secrets (never exposed to client)
+    mongodbUri: process.env.MONGODB_URI || '',
+    jwtSecret: process.env.JWT_SECRET || '',
+    
+    // Public config (exposed to client)
     public: {
-      apiUrl: process.env.NUXT_PUBLIC_API_URL || '',
-      mongodbUri: process.env.MONGODB_URI || ''
+      apiUrl: process.env.NUXT_PUBLIC_API_URL || ''
     }
   },
   

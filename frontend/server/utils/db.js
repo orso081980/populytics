@@ -9,7 +9,7 @@ export async function connectDB() {
 
   try {
     const config = useRuntimeConfig();
-    const mongoUri = config.public.mongodbUri;
+    const mongoUri = config.mongodbUri;
 
     if (!mongoUri) {
       throw new Error("MONGODB_URI is not defined in environment variables");
