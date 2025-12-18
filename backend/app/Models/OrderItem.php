@@ -20,6 +20,7 @@ class OrderItem extends Model
     protected $casts = [
         'price_per_unit' => 'decimal:2',
         'total_price' => 'decimal:2',
+        'quantity' => 'integer',
     ];
 
     public function order()

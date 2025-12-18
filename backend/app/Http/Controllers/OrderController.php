@@ -32,11 +32,16 @@ class OrderController extends Controller
                 $product = $products->get($item['product_id']);
                 
                 if (!$product) {
-                    throw new \Exception("Product with ID {$item['product_id']} not found");
+                    return response()->json([
+                        'message' => "Product with ID {$item['product_id']} not found"
+                    ], 422);
                 }
                 
                 if ($product->stock < $item['quantity']) {
-                    throw new \Exception("Insufficient stock for {$product->name}. Available: {$product->stock}, Requested: {$item['quantity']}");
+                    return response()->json([
+                        'message' => 'Insufficient stock for some products',
+                        'error' => "Insufficient stock for {$product->name}. Available: {$product->stock}, Requested: {$item['quantity']}"
+                    ], 422);
                 }
                 
                 $lineTotal = $product->price * $item['quantity'];

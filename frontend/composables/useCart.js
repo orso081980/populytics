@@ -1,27 +1,98 @@
-// Shopping cart composable
-const cartItems = ref([]);
-const cartOpen = ref(false);
+// Production-grade cart composable with server-side persistence
+// and localStorage fallback for guest users
 
 export const useCart = () => {
-  // Load cart from localStorage on initialization
-  if (process.client && !cartItems.value.length) {
-    const saved = localStorage.getItem("cart");
-    if (saved) {
-      try {
-        cartItems.value = JSON.parse(saved);
-      } catch (e) {
-        console.error("Failed to parse cart", e);
-      }
-    }
-  }
+  const { apiFetch } = useApi();
+  const { isAuthenticated } = useAuth();
 
-  const saveCart = () => {
-    if (process.client) {
-      localStorage.setItem("cart", JSON.stringify(cartItems.value));
+  const cartItems = useState("cart", () => []);
+  const cartOpen = useState("cartOpen", () => false);
+  const isLoading = useState("cartLoading", () => false);
+
+  // Load cart on initialization (SSR-safe)
+  const loadCart = async () => {
+    if (isLoading.value) return;
+
+    isLoading.value = true;
+    try {
+      if (isAuthenticated.value) {
+        // Authenticated: fetch from server
+        const data = await apiFetch("/cart");
+        cartItems.value = data.items || [];
+      } else if (import.meta.client) {
+        // Guest: load from localStorage (client-side only)
+        const saved = localStorage.getItem("guest_cart");
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            // Validate structure
+            if (Array.isArray(parsed)) {
+              cartItems.value = parsed;
+            }
+          } catch (e) {
+            console.error("Failed to parse guest cart:", e);
+            localStorage.removeItem("guest_cart");
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Failed to load cart:", error);
+    } finally {
+      isLoading.value = false;
     }
   };
 
-  const addToCart = (product, quantity = 1) => {
+  // Save cart (server or localStorage)
+  const saveCart = async () => {
+    try {
+      if (isAuthenticated.value) {
+        // Authenticated: persist to server
+        await apiFetch("/cart", {
+          method: "PUT",
+          body: JSON.stringify({ items: cartItems.value }),
+        });
+      } else if (import.meta.client) {
+        // Guest: save to localStorage
+        localStorage.setItem("guest_cart", JSON.stringify(cartItems.value));
+      }
+    } catch (error) {
+      console.error("Failed to save cart:", error);
+      // Graceful degradation: keep in-memory cart even if save fails
+    }
+  };
+
+  // Sync guest cart to server on login
+  const syncGuestCart = async () => {
+    if (!import.meta.client) return;
+
+    const guestCart = localStorage.getItem("guest_cart");
+    if (!guestCart) return;
+
+    try {
+      const guestItems = JSON.parse(guestCart);
+      if (!Array.isArray(guestItems) || guestItems.length === 0) {
+        localStorage.removeItem("guest_cart");
+        return;
+      }
+
+      // Merge guest cart with server cart
+      await apiFetch("/cart/sync", {
+        method: "POST",
+        body: JSON.stringify({ guest_items: guestItems }),
+      });
+
+      // Clear guest cart after successful sync
+      localStorage.removeItem("guest_cart");
+
+      // Reload merged cart from server
+      await loadCart();
+    } catch (error) {
+      console.error("Failed to sync guest cart:", error);
+      // Keep guest cart in localStorage if sync fails
+    }
+  };
+
+  const addToCart = async (product, quantity = 1) => {
     const existingItem = cartItems.value.find((item) => item.product.id === product.id);
 
     if (existingItem) {
@@ -37,28 +108,28 @@ export const useCart = () => {
       });
     }
 
-    saveCart();
+    await saveCart();
   };
 
-  const removeFromCart = (productId) => {
+  const removeFromCart = async (productId) => {
     const index = cartItems.value.findIndex((item) => item.product.id === productId);
     if (index > -1) {
       cartItems.value.splice(index, 1);
-      saveCart();
+      await saveCart();
     }
   };
 
-  const updateQuantity = (productId, quantity) => {
+  const updateQuantity = async (productId, quantity) => {
     const item = cartItems.value.find((item) => item.product.id === productId);
     if (item) {
       item.quantity = Math.max(1, Math.min(quantity, item.product.stock));
-      saveCart();
+      await saveCart();
     }
   };
 
-  const clearCart = () => {
+  const clearCart = async () => {
     cartItems.value = [];
-    saveCart();
+    await saveCart();
   };
 
   const toggleCart = () => {
@@ -86,8 +157,11 @@ export const useCart = () => {
   return {
     cartItems: readonly(cartItems),
     cartOpen: readonly(cartOpen),
+    isLoading: readonly(isLoading),
     cartCount,
     cartTotal,
+    loadCart,
+    syncGuestCart,
     addToCart,
     removeFromCart,
     updateQuantity,

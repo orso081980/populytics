@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -17,10 +18,16 @@ Route::get('/products', [ProductController::class, 'index']); // List all
 Route::get('/products/{page}', [ProductController::class, 'index'])->where('page', '[1-9][0-9]*'); // Pagination
 Route::get('/product/{id}', [ProductController::class, 'show'])->where('id', '[0-9]+'); // Single product
 
-// Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+// Protected routes - using session-based auth (httpOnly cookies)
+Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+    
+    // Cart routes
+    Route::get('/cart', [CartController::class, 'index']);
+    Route::put('/cart', [CartController::class, 'update']);
+    Route::post('/cart/sync', [CartController::class, 'sync']);
+    Route::delete('/cart', [CartController::class, 'destroy']);
     
     // Order routes - use order_id (string) not database id
     Route::post('/orders', [OrderController::class, 'store']);
